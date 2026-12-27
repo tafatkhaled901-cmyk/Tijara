@@ -384,6 +384,13 @@ html[data-lang="ar"] [data-rtl]{direction:rtl;text-align:right}
 #view-vendor .s-delivered{background:rgba(20,24,31,.08);color:var(--ink)}
 #view-vendor .s-cancelled{background:rgba(214,69,65,.1);color:var(--red)}
 #view-vendor .s-returned{background:rgba(122,82,8,.14);color:#7A5208}
+/* Livraison : la grille des 58 wilayas. auto-fill plutot qu'un nombre fixe de
+   colonnes, pour tenir aussi bien sur un telephone que sur un ecran large. */
+#view-livraison .deliv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:14px}
+#view-livraison .deliv-row{display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+#view-livraison .deliv-row > span{flex:1;font-size:13px;color:var(--muted);unicode-bidi:plaintext}
+#view-livraison .deliv-row input{width:92px;flex:none;text-align:right;margin:0}
+#view-livraison .deliv-row input:not(:placeholder-shown){border-color:var(--majorelle);font-weight:600;color:var(--ink)}
 #view-vendor .row-actions{display:flex;gap:6px;flex-wrap:wrap}
 #view-vendor .act{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:5px 11px;font-size:12.5px;font-weight:500;white-space:nowrap}
 #view-vendor .act:hover{border-color:var(--majorelle);color:var(--majorelle)}
@@ -879,6 +886,7 @@ html[data-lang="ar"] [data-rtl]{direction:rtl;text-align:right}
   <button class="navbtn" data-view="stock" onclick="switchView('stock',this)">🗃️ <span class="i18n-fr">Stock</span><span class="i18n-ar">الستوك</span></button>
   <button class="navbtn" data-view="pages" onclick="switchView('pages',this)">⚡ <span class="i18n-fr">Pages de vente</span><span class="i18n-ar">صفحات البيع</span></button>
   <button class="navbtn" data-view="ads" onclick="switchView('ads',this)">📣 <span class="i18n-fr">Publicité</span><span class="i18n-ar">الإشهار</span></button>
+  <button class="navbtn" data-view="livraison" onclick="switchView('livraison',this)">🚚 <span class="i18n-fr">Livraison</span><span class="i18n-ar">التوصيل</span></button>
   <button class="navbtn" onclick="toggleLang()">🌐 <span class="i18n-fr">الدارجة</span><span class="i18n-ar">Français</span></button>
   <button class="navbtn" onclick="logout()">🚪 <span class="i18n-fr">Se déconnecter</span><span class="i18n-ar">خروج</span></button>
   <p class="nav-foot"><span class="live">● <span class="i18n-fr">Sécurisé</span><span class="i18n-ar">آمن</span></span><br><span class="i18n-fr">Connecté :</span><span class="i18n-ar">متصل :</span> <span id="whoami"></span></p>
@@ -1086,6 +1094,32 @@ html[data-lang="ar"] [data-rtl]{direction:rtl;text-align:right}
         <button class="btn btn-ghost" onclick="copyAdText()">📋 <span class="i18n-fr">Copier le texte</span><span class="i18n-ar">انسخ النص</span></button>
       </div>
     </div>
+  </div>
+</div>
+<div id="view-livraison" class="hidden">
+  <div class="topbar">
+    <h1><span class="i18n-fr">Livraison</span><span class="i18n-ar">التوصيل</span></h1>
+    <div class="top-actions">
+      <button class="btn btn-primary btn-sm" id="delivSaveBtn" onclick="saveDelivery()">💾 <span class="i18n-fr">Enregistrer</span><span class="i18n-ar">حفظ</span></button>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-bottom:20px">
+    <div class="panel-head"><h2><span class="i18n-fr">Tarif par défaut</span><span class="i18n-ar">السعر العادي</span></h2></div>
+    <div class="field">
+      <label for="delivDefault"><span class="i18n-fr">Frais de livraison (DA)</span><span class="i18n-ar">حقوق التوصيل (دج)</span></label>
+      <input id="delivDefault" type="number" min="0" max="100000" step="50" placeholder="ex : 600">
+      <p class="hint"><span class="i18n-fr">Ce tarif s'applique à toutes les wilayas. Laissez 0 si vous ne facturez pas la livraison : le client ne verra alors aucun frais.</span><span class="i18n-ar">هاد السعر يخدم في كامل الولايات. خليه 0 إلا ما تحسبش التوصيل : الحريف ما يشوف حتى حاجة.</span></p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h2><span class="i18n-fr">Exceptions par wilaya</span><span class="i18n-ar">استثناءات حسب الولاية</span></h2>
+      <button class="btn btn-ghost btn-sm" onclick="clearDelivExceptions()">🧹 <span class="i18n-fr">Tout effacer</span><span class="i18n-ar">امسح الكل</span></button>
+    </div>
+    <p class="hint"><span class="i18n-fr">Ne remplissez que les wilayas dont le tarif diffère — un champ vide suit le tarif par défaut. Mettez 0 pour offrir la livraison dans une wilaya.</span><span class="i18n-ar">عمّر غير الولايات لي السعر تاعهم مختلف — الخانة الفارغة تتبع السعر العادي. دير 0 باش التوصيل يكون مجاني في ولاية.</span></p>
+    <div class="deliv-grid" id="delivGrid"></div>
   </div>
 </div>
 </main>
@@ -1530,7 +1564,7 @@ async function enterApp(){
   const {data:{user}} = await sb.auth.getUser();
   document.getElementById('whoami').textContent = user?.email || '';
 
-  let {data: store} = await sb.from('stores').select('id,slug,name').eq('owner_id', user.id).maybeSingle();
+  let {data: store} = await sb.from('stores').select('id,slug,name,delivery_fee_default,delivery_fees').eq('owner_id', user.id).maybeSingle();
 
   // Filet de sécurité : si le compte vient d'être confirmé par email et n'a pas
   // encore de boutique (création différée par la confirmation), on la crée maintenant
@@ -1678,7 +1712,7 @@ async function loadAll(){
   orders = o.data; products = p.data; salesPages = sp.data || [];
   document.getElementById('loading').classList.add('hidden');
   document.getElementById('ordersTable').classList.remove('hidden');
-  renderOrders(); renderStock(); renderPagesList(); renderAdProducts();
+  renderOrders(); renderStock(); renderPagesList(); renderAdProducts(); renderDelivery();
 }
 window.reload = async (btn) => { btn.disabled = true; await loadAll(); btn.disabled = false; toast(L('Données actualisées','المعطيات تحدّثات')); };
 
@@ -1687,6 +1721,72 @@ window.switchView = (v, btn) => {
   document.getElementById('view-'+v).classList.remove('hidden');
   document.querySelectorAll('.navbtn[data-view]').forEach(b => b.removeAttribute('aria-current'));
   btn.setAttribute('aria-current','page');
+};
+
+
+/* ===== Livraison : tarif par défaut + exceptions par wilaya ===== */
+
+// Construit la grille une seule fois, puis y reporte les tarifs de la boutique.
+function renderDelivery(){
+  const grid = document.getElementById('delivGrid');
+  if (!grid.childElementCount){
+    grid.innerHTML = window.WILAYAS.map(w => {
+      const code = w.split(' ')[0];
+      return `<label class="deliv-row"><span>${w}</span><input type="number" min="0" max="100000" step="50" data-wilaya="${code}" placeholder="—" aria-label="${w}"></label>`;
+    }).join('');
+  }
+  document.getElementById('delivDefault').value = Number(myStore?.delivery_fee_default) || 0;
+  const fees = (myStore && myStore.delivery_fees) || {};
+  grid.querySelectorAll('input[data-wilaya]').forEach(inp => {
+    const v = fees[inp.dataset.wilaya];
+    // Champ vide = « suit le tarif par défaut ». Un 0 enregistré est une vraie
+    // valeur (livraison offerte dans cette wilaya) et doit rester affiché.
+    inp.value = (v === undefined || v === null) ? '' : v;
+  });
+}
+
+window.clearDelivExceptions = () => {
+  document.querySelectorAll('#delivGrid input[data-wilaya]').forEach(i => { i.value = ''; });
+  toast(L('Exceptions effacées — pensez à enregistrer.', 'الاستثناءات تمسحو — ما تنساش تحفظ.'));
+};
+
+window.saveDelivery = async () => {
+  const btn = document.getElementById('delivSaveBtn');
+  const defaut = parseInt(document.getElementById('delivDefault').value, 10) || 0;
+  if (defaut < 0 || defaut > 100000){
+    toast(L('Le tarif par défaut doit être entre 0 et 100 000 DA.', 'السعر العادي خاصو يكون بين 0 و 100 000 دج.'), true);
+    return;
+  }
+  // On n'enregistre que les wilayas renseignées : le reste suit le tarif par
+  // défaut, ce qui évite de figer 58 valeurs qu'il faudrait ensuite toutes
+  // remettre à jour quand le tarif général change.
+  const fees = {};
+  for (const inp of document.querySelectorAll('#delivGrid input[data-wilaya]')){
+    const brut = inp.value.trim();
+    if (brut === '') continue;
+    const v = parseInt(brut, 10);
+    if (isNaN(v) || v < 0 || v > 100000){
+      toast(L('Tarif invalide pour la wilaya ', 'سعر ماشي صحيح للولاية ') + inp.dataset.wilaya, true);
+      inp.focus();
+      return;
+    }
+    fees[inp.dataset.wilaya] = v;
+  }
+  btn.disabled = true;
+  const { error } = await sb.from('stores')
+    .update({ delivery_fee_default: defaut, delivery_fees: fees })
+    .eq('id', myStore.id);
+  btn.disabled = false;
+  if (error){ toast(L('Échec de l\u2019enregistrement — réessayez.', 'فشل الحفظ — عاود.'), true); return; }
+  // Tenir la copie locale à jour : sinon revenir sur l'onglet réafficherait les
+  // anciennes valeurs alors que la base est à jour.
+  myStore.delivery_fee_default = defaut;
+  myStore.delivery_fees = fees;
+  const nb = Object.keys(fees).length;
+  const prix = defaut.toLocaleString('fr-FR');
+  toast(nb
+    ? L(`Livraison enregistrée : ${prix} DA par défaut, ${nb} exception(s).`, `التوصيل تحفظ : ${prix} دج عادي، ${nb} استثناء.`)
+    : L(`Livraison enregistrée : ${prix} DA partout.`, `التوصيل تحفظ : ${prix} دج في كامل الولايات.`));
 };
 
 /* ===== Pages de vente ===== */
