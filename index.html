@@ -926,7 +926,7 @@ html[data-lang="ar"] [data-rtl]{direction:rtl;text-align:right}
     <div class="tbl-wrap">
       <div class="loading" id="loading"><span class="i18n-fr">Chargement des commandes…</span><span class="i18n-ar">جاري تحميل الطلبات…</span></div>
       <table class="hidden" id="ordersTable">
-        <thead><tr><th><span class="i18n-fr">Commande</span><span class="i18n-ar">الطلبية</span></th><th><span class="i18n-fr">Client</span><span class="i18n-ar">الحريف</span></th><th><span class="i18n-fr">Wilaya</span><span class="i18n-ar">الولاية</span></th><th><span class="i18n-fr">Montant</span><span class="i18n-ar">المبلغ</span></th><th><span class="i18n-fr">Statut</span><span class="i18n-ar">الحالة</span></th><th><span class="i18n-fr">Actions</span><span class="i18n-ar">إجراءات</span></th></tr></thead>
+        <thead><tr><th><span class="i18n-fr">Commande</span><span class="i18n-ar">الطلبية</span></th><th><span class="i18n-fr">Client</span><span class="i18n-ar">الحريف</span></th><th><span class="i18n-fr">Wilaya</span><span class="i18n-ar">الولاية</span></th><th><span class="i18n-fr">À encaisser</span><span class="i18n-ar">المبلغ</span></th><th><span class="i18n-fr">Statut</span><span class="i18n-ar">الحالة</span></th><th><span class="i18n-fr">Actions</span><span class="i18n-ar">إجراءات</span></th></tr></thead>
         <tbody id="tbody"></tbody>
       </table>
       <div class="empty hidden" id="empty"><b><span class="i18n-fr">Aucune commande ne correspond</span><span class="i18n-ar">ماكاش طلبية تقابل</span></b><span class="i18n-fr">Modifiez le filtre ou la recherche.</span><span class="i18n-ar">بدّل الفلتر ولا البحث.</span></div>
@@ -2178,7 +2178,7 @@ window.renderOrders = () => {
       <td><b>#${o.id}</b><span class="sub">${esc(o.product_name)} × ${o.qty}</span></td>
       <td>${esc(o.customer_name)}<span class="sub">${esc(o.phone)}</span></td>
       <td>${esc(o.wilaya)}</td>
-      <td class="amt">${o.amount.toLocaleString('fr-FR')} DA</td>
+      <td class="amt">${(o.amount + (o.delivery_fee || 0)).toLocaleString('fr-FR')} DA${o.delivery_fee ? `<span class="sub">${o.amount.toLocaleString('fr-FR')} + ${o.delivery_fee.toLocaleString('fr-FR')} ${L('livraison','توصيل')}</span>` : ''}</td>
       <td><span class="badge ${STATUS[o.status].cls}">${statusLabel(o.status)}</span></td>
       <td><div class="row-actions">${actionsFor(o)}</div></td>
     </tr>`).join('');
@@ -2196,8 +2196,8 @@ window.setStatus = async (id, s, btn) => {
   toast(`${L('Commande','الطلبية')} #${id} → ${statusLabel(s).toLowerCase()}`);
 };
 window.exportCSV = () => {
-  const head = 'id;produit;quantite;client;telephone;wilaya;montant_DA;statut;date';
-  const lines = orders.map(o => [o.id,o.product_name,o.qty,o.customer_name,o.phone,o.wilaya,o.amount,STATUS[o.status].label,(o.created_at||'').slice(0,10)].join(';'));
+  const head = 'id;produit;quantite;client;telephone;wilaya;produits_DA;livraison_DA;total_DA;statut;date';
+  const lines = orders.map(o => [o.id,o.product_name,o.qty,o.customer_name,o.phone,o.wilaya,o.amount,(o.delivery_fee||0),o.amount+(o.delivery_fee||0),STATUS[o.status].label,(o.created_at||'').slice(0,10)].join(';'));
   const blob = new Blob(['\ufeff' + [head,...lines].join('\n')], {type:'text/csv;charset=utf-8'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = 'commandes-tijara.csv'; a.click();
