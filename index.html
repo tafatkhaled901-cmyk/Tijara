@@ -383,6 +383,7 @@ html[data-lang="ar"] [data-rtl]{direction:rtl;text-align:right}
 #view-vendor .s-shipped{background:rgba(242,169,30,.16);color:#9A6A08}
 #view-vendor .s-delivered{background:rgba(20,24,31,.08);color:var(--ink)}
 #view-vendor .s-cancelled{background:rgba(214,69,65,.1);color:var(--red)}
+#view-vendor .s-returned{background:rgba(122,82,8,.14);color:#7A5208}
 #view-vendor .row-actions{display:flex;gap:6px;flex-wrap:wrap}
 #view-vendor .act{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:5px 11px;font-size:12.5px;font-weight:500;white-space:nowrap}
 #view-vendor .act:hover{border-color:var(--majorelle);color:var(--majorelle)}
@@ -909,6 +910,7 @@ html[data-lang="ar"] [data-rtl]{direction:rtl;text-align:right}
         <button class="chip" aria-pressed="false" data-f="shipped" onclick="setFilter('shipped',this)"><span class="i18n-fr">Expédiées</span><span class="i18n-ar">مرسلة</span></button>
         <button class="chip" aria-pressed="false" data-f="delivered" onclick="setFilter('delivered',this)"><span class="i18n-fr">Livrées</span><span class="i18n-ar">موصّلة</span></button>
         <button class="chip" aria-pressed="false" data-f="cancelled" onclick="setFilter('cancelled',this)"><span class="i18n-fr">Annulées</span><span class="i18n-ar">ملغاة</span></button>
+        <button class="chip" aria-pressed="false" data-f="returned" onclick="setFilter('returned',this)"><span class="i18n-fr">Retournées</span><span class="i18n-ar">مرجّعة</span></button>
       </div>
       <input class="search" type="search" placeholder="🔎" oninput="onOrderSearch(this.value)" aria-label="Recherche">
     </div>
@@ -1607,11 +1609,13 @@ const STATUS = {
   new:{label:L('Nouvelle','جديدة'),cls:'s-new'}, confirmed:{label:L('Confirmée','مؤكدة'),cls:'s-confirmed'},
   shipped:{label:L('Expédiée','مرسلة'),cls:'s-shipped'}, delivered:{label:L('Livrée','موصّلة'),cls:'s-delivered'},
   cancelled:{label:L('Annulée','ملغاة'),cls:'s-cancelled'},
+  returned:{label:L('Retournée','مرجّعة'),cls:'s-returned'},
 };
 function statusLabel(k){
   const m = {
     new:[ 'Nouvelle','جديدة'], confirmed:['Confirmée','مؤكدة'], shipped:['Expédiée','مرسلة'],
-    delivered:['Livrée','موصّلة'], cancelled:['Annulée','ملغاة']
+    delivered:['Livrée','موصّلة'], cancelled:['Annulée','ملغاة'],
+    returned:['Retournée','مرجّعة']
   };
   return L(m[k][0], m[k][1]);
 }
@@ -1985,11 +1989,20 @@ function renderStats(){
   const revenue = orders.filter(x => ['confirmed','shipped','delivered'].includes(x.status)).reduce((s,x) => s + x.amount, 0);
   const confRate = orders.length ? Math.round(orders.filter(x => x.status !== 'new' && x.status !== 'cancelled').length / orders.length * 100) : 0;
   const pending = orders.filter(x => x.status === 'new').length;
+  // Taux de retour : part des colis partis qui sont revenus. En paiement à la
+  // livraison c'est le chiffre qui décide si l'activité est rentable.
+  // On le rapporte aux seules commandes arrivées au bout (livrées ou retournées) :
+  // celles encore en route ne disent rien du résultat final.
+  const livrees = orders.filter(x => x.status === 'delivered').length;
+  const retours = orders.filter(x => x.status === 'returned').length;
+  const abouties = livrees + retours;
+  const tauxRetour = abouties ? Math.round(retours / abouties * 100) : null;
   document.getElementById('stats').innerHTML = `
     <div class="stat"><span class="lbl">${L('Commandes','الطلبات')}</span><div class="val">${orders.length}</div><div class="delta up">${L('votre boutique','الحانوت ديالك')}</div></div>
     <div class="stat"><span class="lbl">${L('Chiffre confirmé','المداخيل المؤكدة')}</span><div class="val">${revenue.toLocaleString('fr-FR')} DA</div><div class="delta up">${L('confirmées + expédiées + livrées','مؤكدة + مرسلة + موصّلة')}</div></div>
     <div class="stat"><span class="lbl">${L('Taux de confirmation','نسبة التأكيد')}</span><div class="val">${confRate} %</div><div class="delta ${confRate >= 60 ? 'up' : 'down'}">${confRate >= 60 ? L('bon niveau','مستوى مليح') : L('à améliorer','خاصو تحسين')}</div></div>
-    <div class="stat"><span class="lbl">${L('À confirmer','باش تأكد')}</span><div class="val">${pending}</div><div class="delta ${pending > 3 ? 'down' : 'up'}">${pending > 3 ? L('appelez vite ces clients','عيّط بزربة لهاد الحرفاء') : L('file d\u2019attente maîtrisée','كلش تحت السيطرة')}</div></div>`;
+    <div class="stat"><span class="lbl">${L('À confirmer','باش تأكد')}</span><div class="val">${pending}</div><div class="delta ${pending > 3 ? 'down' : 'up'}">${pending > 3 ? L('appelez vite ces clients','عيّط بزربة لهاد الحرفاء') : L('file d\u2019attente maîtrisée','كلش تحت السيطرة')}</div></div>
+    <div class="stat"><span class="lbl">${L('Taux de retour','نسبة الإرجاع')}</span><div class="val">${tauxRetour === null ? '—' : tauxRetour + ' %'}</div><div class="delta ${tauxRetour === null || tauxRetour <= 15 ? 'up' : 'down'}">${tauxRetour === null ? L('aucun colis abouti','حتى طرد ما وصل') : (tauxRetour <= 15 ? L('sous contrôle','تحت السيطرة') : L('trop de colis reviennent','بزاف طرود راجعين'))}</div></div>`;
 }
 
 window.setFilter = (f, btn) => {
@@ -2010,7 +2023,8 @@ function actionsFor(o){
   }
   if (o.status === 'confirmed') a.push(`<button class="act" onclick="setStatus(${o.id},'shipped',this)">🚚 ${L('Envoyer au livreur','ابعث للموصّل')}</button>`);
   if (o.status === 'shipped')   a.push(`<button class="act ok" onclick="setStatus(${o.id},'delivered',this)">✓ ${L('Marquer livrée','علّم موصّلة')}</button>`);
-  if (o.status === 'cancelled') a.push(`<button class="act" onclick="setStatus(${o.id},'new',this)">${L('Réactiver','رجّع فعّل')}</button>`);
+  if (o.status === 'shipped')   a.push(`<button class="act warn" onclick="setStatus(${o.id},'returned',this)">↩️ ${L('Colis retourné','الطرد رجع')}</button>`);
+  if (o.status === 'cancelled' || o.status === 'returned') a.push(`<button class="act" onclick="setStatus(${o.id},'new',this)">${L('Réactiver','رجّع فعّل')}</button>`);
   return a.join('');
 }
 window.renderOrders = () => {
