@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Tijara — Créez votre boutique en ligne en 5 minutes</title>
-<meta name="description" content="Tijara vous permet de lancer gratuitement votre boutique en ligne en Algérie : commandes en paiement à la livraison, gestion du stock, tableau de bord vendeur.">
+<title>I commerce ALGERIE — Créez votre boutique en ligne en 5 minutes</title>
+<meta name="description" content="I commerce ALGERIE vous permet de lancer gratuitement votre boutique en ligne en Algérie : commandes en paiement à la livraison, gestion du stock, tableau de bord vendeur.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#3D53F5">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Tijara">
+<meta name="apple-mobile-web-app-title" content="I commerce ALGERIE">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -99,13 +99,23 @@ html[data-mode="landing"]{scroll-behavior:smooth}
 #view-landing .trialband{background:var(--majorelle);color:#fff;text-align:center;font-size:13px;font-weight:600;padding:10px 16px}
 #view-landing header{position:sticky;top:0;z-index:50;background:rgba(250,250,248,.84);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);border-bottom:1px solid var(--line)}
 #view-landing .nav{display:flex;align-items:center;justify-content:space-between;height:66px;gap:10px}
-/* unicode-bidi:plaintext — sans ça, le point de « Tijara. » saute devant le mot en arabe */
-#view-landing .logo{font-family:var(--disp);font-weight:700;font-size:22px;letter-spacing:-.02em;text-decoration:none;unicode-bidi:plaintext}
+/* unicode-bidi:plaintext — sans ça, le nom latin se réordonne devant le texte arabe */
+#view-landing .logo{font-family:var(--disp);font-weight:700;font-size:22px;letter-spacing:-.02em;text-decoration:none;unicode-bidi:plaintext;white-space:nowrap}
 #view-landing .logo span{color:var(--majorelle)}
 #view-landing .nav-links{display:flex;gap:8px;align-items:center}
 #view-landing .nav .btn{padding:10px 18px;font-size:14px}
 #view-landing .langbtn{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;padding:9px 15px}
 @media(max-width:640px){#view-landing .hide-sm{display:none}}
+/* « I commerce ALGERIE » est nettement plus large que l'ancien logo : sans
+   reduction il repousse les boutons de l'en-tete hors de l'ecran sur
+   telephone. Masquer « Se connecter » (regle ci-dessus) n'y suffisait pas. */
+@media(max-width:640px){#view-landing .logo{font-size:18px}}
+@media(max-width:420px){#view-landing .logo{font-size:16px}}
+/* Sous 720 px la barre collee en bas (.stickybar) affiche en permanence le
+   meme bouton d'inscription : celui de l'en-tete fait double emploi et prenait
+   165 px, assez pour casser le nom en trois lignes. Meme seuil que la barre,
+   donc l'appel a l'action n'est jamais absent de l'ecran. */
+@media(max-width:720px){#view-landing .nav-links .btn-primary{display:none}}
 
 /* Héros */
 #view-landing .hero{position:relative;padding:64px 0 40px}
@@ -157,7 +167,13 @@ html[data-mode="landing"]{scroll-behavior:smooth}
 #view-landing .p-ok{background:rgba(15,163,107,.13);color:#0B7C51}
 #view-landing .sc-cod{display:flex;align-items:center;gap:7px;background:rgba(15,163,107,.09);border:1px solid rgba(15,163,107,.26);border-radius:11px;padding:9px 11px;font-size:11px;color:#0B7C51;font-weight:600}
 #view-landing .float-tag{position:absolute;z-index:2;background:#fff;border:1px solid var(--line);border-radius:13px;padding:9px 13px;font-size:12.5px;font-weight:600;white-space:nowrap;box-shadow:0 14px 34px rgba(20,24,31,.14);display:flex;align-items:center;gap:7px}
-#view-landing .ft-a{top:7%;inset-inline-start:0;color:var(--majorelle-deep);animation:tjFloat 5s ease-in-out infinite}
+/* La pastille remonte au-dessus du telephone au lieu de se poser sur la barre
+   de titre de l'ecran, ou elle recouvrait le nom de la maquette. Cela passait
+   inapercu tant que ce nom tenait en 45 px, mais « I commerce ALGERIE » en
+   fait 145 et ressortait a moitie cache. Un decalage vertical degage le nom a
+   toutes les largeurs, la ou un decalage lateral ne suffisait pas une fois la
+   mise en page passee en colonne unique. */
+#view-landing .ft-a{top:-10px;inset-inline-start:0;color:var(--majorelle-deep);animation:tjFloat 5s ease-in-out infinite}
 #view-landing .ft-b{bottom:10%;inset-inline-end:0;color:#0B7C51;animation:tjFloat 5s ease-in-out 1.4s infinite}
 @media(max-width:520px){#view-landing .float-tag{font-size:11.5px;padding:7px 11px}}
 @keyframes tjFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
@@ -504,7 +520,7 @@ html[data-lang="ar"] [data-rtl]{direction:rtl;text-align:right}
 </div>
 <header>
   <div class="wrap nav">
-    <a class="logo" href="./">Tijara<span>.</span></a>
+    <a class="logo" href="./">I commerce <span>ALGERIE</span></a>
     <div class="nav-links">
       <button class="btn btn-soft langbtn" onclick="toggleLang()">
         <span class="i18n-fr">🇩🇿 الدارجة</span>
@@ -554,7 +570,7 @@ html[data-lang="ar"] [data-rtl]{direction:rtl;text-align:right}
       <div class="phone">
         <div class="screen">
           <div class="sc-top">
-            <b>Tijara<i>.</i></b>
+            <b>I commerce <i>ALGERIE</i></b>
             <span class="sc-live"><span class="i18n-fr">en direct</span><span class="i18n-ar">مباشر</span></span>
           </div>
           <div class="sc-body">
@@ -593,8 +609,8 @@ html[data-lang="ar"] [data-rtl]{direction:rtl;text-align:right}
   <div class="wrap">
     <h2 class="reveal"><span class="i18n-fr">Tout pour vendre, rien à installer</span><span class="i18n-ar">كل شي باش تبيع، والو ما تركب</span></h2>
     <p class="sub reveal">
-      <span class="i18n-fr">Chaque boutique Tijara inclut ces outils dès la création, sans configuration.</span>
-      <span class="i18n-ar">كل حانوت في Tijara فيه هاد الأدوات من أول ما تخلقو، بلا ما تحتاج تنظمها.</span>
+      <span class="i18n-fr">Chaque boutique I commerce ALGERIE inclut ces outils dès la création, sans configuration.</span>
+      <span class="i18n-ar">كل حانوت في I commerce ALGERIE فيه هاد الأدوات من أول ما تخلقو، بلا ما تحتاج تنظمها.</span>
     </p>
     <div class="grid3">
       <div class="card reveal"><div class="ico">🔗</div>
@@ -614,7 +630,7 @@ html[data-lang="ar"] [data-rtl]{direction:rtl;text-align:right}
         <p><span class="i18n-fr">Suivez vos quantités et recevez une alerte avant la rupture.</span><span class="i18n-ar">تابع الكميات ديالك وتوصلك تنبيه قبل ما يخلص الستوك.</span></p></div>
       <div class="card reveal"><div class="ico">📣</div>
         <h3><span class="i18n-fr">Vos pubs, prêtes à publier</span><span class="i18n-ar">الإشهارات ديالك، واجدة للنشر</span></h3>
-        <p><span class="i18n-fr">Tijara génère le visuel et le texte de votre annonce — vous partagez en un clic.</span><span class="i18n-ar">Tijara يصنع لك الصورة والنص تاع الإشهار — تشاركهم بضغطة وحدة.</span></p></div>
+        <p><span class="i18n-fr">I commerce ALGERIE génère le visuel et le texte de votre annonce — vous partagez en un clic.</span><span class="i18n-ar">I commerce ALGERIE يصنع لك الصورة والنص تاع الإشهار — تشاركهم بضغطة وحدة.</span></p></div>
     </div>
   </div>
 </section>
@@ -649,7 +665,7 @@ html[data-lang="ar"] [data-rtl]{direction:rtl;text-align:right}
     </p>
     <div class="compare">
       <div class="cmp bad reveal">
-        <h3>😵‍💫 <span class="i18n-fr">Sans Tijara</span><span class="i18n-ar">بلا Tijara</span></h3>
+        <h3>😵‍💫 <span class="i18n-fr">Sans I commerce ALGERIE</span><span class="i18n-ar">بلا I commerce ALGERIE</span></h3>
         <ul>
           <li><span class="mk">✕</span><span class="i18n-fr">Les commandes se perdent entre les commentaires et les messages privés.</span><span class="i18n-ar">الطلبات تضيع بين الكومنتار والمسّاجات.</span></li>
           <li><span class="mk">✕</span><span class="i18n-fr">Le nom, le numéro et la wilaya sont notés à la main dans un carnet.</span><span class="i18n-ar">السمية، الرقم والولاية تكتبهم باليد في كارني.</span></li>
@@ -658,7 +674,7 @@ html[data-lang="ar"] [data-rtl]{direction:rtl;text-align:right}
         </ul>
       </div>
       <div class="cmp good reveal">
-        <h3>✅ <span class="i18n-fr">Avec Tijara</span><span class="i18n-ar">مع Tijara</span></h3>
+        <h3>✅ <span class="i18n-fr">Avec I commerce ALGERIE</span><span class="i18n-ar">مع I commerce ALGERIE</span></h3>
         <ul>
           <li><span class="mk">✓</span><b class="i18n-fr">Un lien unique</b><b class="i18n-ar">رابط واحد</b> <span class="i18n-fr">— le client remplit le formulaire, vous recevez tout.</span><span class="i18n-ar">— الحريف يعمّر الاستمارة، وتوصلك كل حاجة.</span></li>
           <li><span class="mk">✓</span><b class="i18n-fr">Nom, téléphone, wilaya</b><b class="i18n-ar">السمية، التيليفون، الولاية</b> <span class="i18n-fr">— déjà vérifiés et rangés dans votre tableau de bord.</span><span class="i18n-ar">— متحقّق منهم ومرتّبين في التابلو ديالك.</span></li>
@@ -701,7 +717,7 @@ html[data-lang="ar"] [data-rtl]{direction:rtl;text-align:right}
       </details>
       <details class="reveal">
         <summary><span class="i18n-fr">Comment mes clients me paient-ils ?</span><span class="i18n-ar">كيفاش يخلصوني الحرفاء؟</span></summary>
-        <div class="ans"><span class="i18n-fr">En espèces, à la livraison. Le client commande sur votre lien, vous l'appelez pour confirmer, puis vous expédiez. L'argent passe directement entre vous et votre client — Tijara ne touche jamais à vos encaissements.</span><span class="i18n-ar">كاش، عند التوصيل. الحريف يطلب من الرابط ديالك، تعيّطلو باش تأكد، ومن بعد ترسل. الفلوس تعدّي مباشرة بيناتك وبين الحريف — Tijara عمرها ما تمسّ فيهم.</span></div>
+        <div class="ans"><span class="i18n-fr">En espèces, à la livraison. Le client commande sur votre lien, vous l'appelez pour confirmer, puis vous expédiez. L'argent passe directement entre vous et votre client — I commerce ALGERIE ne touche jamais à vos encaissements.</span><span class="i18n-ar">كاش، عند التوصيل. الحريف يطلب من الرابط ديالك، تعيّطلو باش تأكد، ومن بعد ترسل. الفلوس تعدّي مباشرة بيناتك وبين الحريف — I commerce ALGERIE عمرها ما تمسّ فيهم.</span></div>
       </details>
       <details class="reveal">
         <summary><span class="i18n-fr">Faut-il savoir créer un site web ?</span><span class="i18n-ar">لازم نعرف نصنع سيت ويب؟</span></summary>
@@ -741,8 +757,8 @@ html[data-lang="ar"] [data-rtl]{direction:rtl;text-align:right}
 
 <footer>
   <div class="wrap">
-    <span class="i18n-fr">© <span id="yearLP">2026</span> Tijara. Vous êtes déjà vendeur ? <a href="?page=vendeur">Connectez-vous ici</a>.</span>
-    <span class="i18n-ar">© <span id="yearLP2">2026</span> Tijara. راك بائع من قبل؟ <a href="?page=vendeur">دخل من هنا</a>.</span>
+    <span class="i18n-fr">© <span id="yearLP">2026</span> I commerce ALGERIE. Vous êtes déjà vendeur ? <a href="?page=vendeur">Connectez-vous ici</a>.</span>
+    <span class="i18n-ar">© <span id="yearLP2">2026</span> I commerce ALGERIE. راك بائع من قبل؟ <a href="?page=vendeur">دخل من هنا</a>.</span>
     <div style="margin-top:12px;font-size:12.5px">
       <a href="legal.html"><span class="i18n-fr">Informations légales & contact</span><span class="i18n-ar">معلومات قانونية واتصال</span></a>
       &nbsp;·&nbsp;
@@ -756,7 +772,7 @@ html[data-lang="ar"] [data-rtl]{direction:rtl;text-align:right}
 
 <div id="view-order">
 <header>
-  <a class="brand" href="#">Tijara<span>.</span><span id="storeName"></span></a>
+  <a class="brand" href="#">I commerce <span>ALGERIE</span><span id="storeName"></span></a>
   <div class="trust">
     <button class="btn btn-ghost" style="padding:6px 12px;font-size:13px" onclick="toggleLang()">
       <span class="i18n-fr">🇩🇿 الدارجة</span><span class="i18n-ar">🇫🇷 Français</span>
@@ -832,7 +848,7 @@ html[data-lang="ar"] [data-rtl]{direction:rtl;text-align:right}
   <p><span class="i18n-fr">Le lien utilisé ne correspond à aucune boutique active. Vérifiez l'adresse ou contactez le vendeur.</span><span class="i18n-ar">الرابط ما يقابل حتى حانوت خدام. تأكد من العنوان ولا اتصل بالبائع.</span></p>
 </div>
 
-<footer><span class="i18n-fr">© <span id="yearOrder"></span> Tijara — Paiement à la livraison dans toute l'Algérie.</span><span class="i18n-ar">© <span id="yearOrder2"></span> Tijara — الخلاص عند التوصيل في كامل الجزائر.</span></footer>
+<footer><span class="i18n-fr">© <span id="yearOrder"></span> I commerce ALGERIE — Paiement à la livraison dans toute l'Algérie.</span><span class="i18n-ar">© <span id="yearOrder2"></span> I commerce ALGERIE — الخلاص عند التوصيل في كامل الجزائر.</span></footer>
 </div>
 
 <div id="view-vendor" data-rtl>
@@ -843,7 +859,7 @@ html[data-lang="ar"] [data-rtl]{direction:rtl;text-align:right}
         <span class="i18n-fr">🇩🇿 الدارجة</span><span class="i18n-ar">🇫🇷 Français</span>
       </button>
     </div>
-    <span class="brand">Tijara<span>.</span></span>
+    <span class="brand">I commerce <span>ALGERIE</span></span>
     <p class="sub"><span class="i18n-fr">Espace vendeur — gérez votre boutique en ligne.</span><span class="i18n-ar">فضاء البائع — سيّر الحانوت ديالك أونلاين.</span></p>
 
     <div class="tabs" role="tablist">
@@ -881,7 +897,7 @@ html[data-lang="ar"] [data-rtl]{direction:rtl;text-align:right}
 
 <div class="app hidden" id="appShell">
 <aside>
-  <a class="brand" href="#">Tijara<span>.</span></a>
+  <a class="brand" href="#">I commerce <span>ALGERIE</span></a>
   <button class="navbtn" aria-current="page" data-view="orders" onclick="switchView('orders',this)">📦 <span class="i18n-fr">Commandes</span><span class="i18n-ar">الطلبات</span></button>
   <button class="navbtn" data-view="stock" onclick="switchView('stock',this)">🗃️ <span class="i18n-fr">Stock</span><span class="i18n-ar">الستوك</span></button>
   <button class="navbtn" data-view="pages" onclick="switchView('pages',this)">⚡ <span class="i18n-fr">Pages de vente</span><span class="i18n-ar">صفحات البيع</span></button>
@@ -1061,7 +1077,7 @@ html[data-lang="ar"] [data-rtl]{direction:rtl;text-align:right}
       <label for="adProduct"><span class="i18n-fr">Produit à promouvoir</span><span class="i18n-ar">المنتج لي تشهرو</span></label>
       <select id="adProduct" onchange="generateAd()"><option value="" disabled selected>…</option></select>
     </div>
-    <p class="hint" style="padding:0 20px 18px"><span class="i18n-fr">Tijara crée le visuel et les textes. Vous n'avez plus qu'à partager sur Facebook, Instagram, WhatsApp ou TikTok.</span><span class="i18n-ar">Tijara يصنع الصورة والنصوص. ما يبقالك غير تشارك في فيسبوك، انستغرام، واتساب ولا تيكتوك.</span></p>
+    <p class="hint" style="padding:0 20px 18px"><span class="i18n-fr">I commerce ALGERIE crée le visuel et les textes. Vous n'avez plus qu'à partager sur Facebook, Instagram, WhatsApp ou TikTok.</span><span class="i18n-ar">I commerce ALGERIE يصنع الصورة والنصوص. ما يبقالك غير تشارك في فيسبوك، انستغرام، واتساب ولا تيكتوك.</span></p>
   </div>
 
   <div id="adResult" class="hidden">
@@ -1127,7 +1143,7 @@ html[data-lang="ar"] [data-rtl]{direction:rtl;text-align:right}
 
 <div class="paywall hidden" id="paywallScreen">
   <div class="paywall-card" data-rtl>
-    <span class="brand" style="display:block;margin-bottom:6px">Tijara<span>.</span></span>
+    <span class="brand" style="display:block;margin-bottom:6px">I commerce <span>ALGERIE</span></span>
     <div class="paywall-icon">⏳</div>
     <h1 id="paywallTitle"></h1>
     <p id="paywallText"></p>
@@ -1333,7 +1349,7 @@ async function init(){
   }
 
   document.getElementById('storeName').textContent = '· ' + store.name;
-  document.title = store.name + ' — Tijara';
+  document.title = store.name + ' — I commerce ALGERIE';
 
   // Tarifs de livraison de cette boutique, pour l'affichage du recapitulatif.
   fraisDefaut = Number(store.delivery_fee_default) || 0;
@@ -1883,7 +1899,7 @@ function renderAdProducts(){
 function buildAdCopies(p){
   const prix = p.price.toLocaleString('fr-FR');
   const lien = 'https://tafatkhaled901-cmyk.github.io/Tijara/?boutique=' + myStore.slug;
-  const tags = '#Algerie #LivraisonPartoutEnAlgerie #PaiementALaLivraison #' + (myStore.name || 'Tijara').replace(/[^A-Za-z0-9]/g,'');
+  const tags = '#Algerie #LivraisonPartoutEnAlgerie #PaiementALaLivraison #' + (myStore.name || 'I commerce ALGERIE').replace(/[^A-Za-z0-9]/g,'');
   return {
     short:
 `🔥 ${p.name} — ${prix} DA
@@ -1988,7 +2004,7 @@ async function drawAdCanvas(){
 
   // Badge boutique en haut
   ctx.font = '600 34px "IBM Plex Sans", sans-serif';
-  const storeLabel = myStore.name || 'Tijara';
+  const storeLabel = myStore.name || 'I commerce ALGERIE';
   const bw = ctx.measureText(storeLabel).width + 56;
   ctx.fillStyle = 'rgba(255,255,255,0.92)';
   ctx.beginPath();
@@ -2086,7 +2102,7 @@ window.shareAd = async () => {
   toast('Texte copié — téléchargez le visuel puis publiez.');
 };
 
-/* Copie un lien d'image externe dans le stockage Tijara.
+/* Copie un lien d'image externe dans le stockage de l'application.
    Nécessaire car les navigateurs interdisent d'utiliser une image d'un autre site
    pour fabriquer un visuel publicitaire. En cas d'échec, on garde le lien d'origine. */
 async function ensureStoredImage(url){
@@ -2470,7 +2486,7 @@ async function init(){
   const { data: prod } = await sb.from('products').select('*').eq('id', data.product_id).maybeSingle();
   product = prod;
 
-  document.title = data.headline + ' — Tijara';
+  document.title = data.headline + ' — I commerce ALGERIE';
   document.getElementById('spPageHeadline').textContent = data.headline;
   const subEl = document.getElementById('spPageSub');
   if (data.subheadline){ subEl.textContent = data.subheadline; } else { subEl.classList.add('hidden'); }
@@ -2543,7 +2559,7 @@ document.getElementById('spOrderForm').addEventListener('submit', async e => {
 
 <div id="view-admin">
   <div id="adminLogin" class="a-login">
-    <h1 style="text-align:center">Tijara<span style="color:var(--majorelle)">.</span> Admin</h1>
+    <h1 style="text-align:center">I commerce <span style="color:var(--majorelle)">ALGERIE</span> Admin</h1>
     <p class="sub" style="text-align:center">Espace réservé au gérant.</p>
     <label for="adEmail">Email</label>
     <input id="adEmail" type="email" autocomplete="email">
@@ -2713,16 +2729,16 @@ window.tijaraInstall = async () => {
   // Cas 2 : navigateur interne (WhatsApp, Facebook…) → impossible d'installer ici
   if (isInAppBrowser()){
     alert(T(
-      "Pour installer l'application Tijara, ouvrez d'abord cette page dans Chrome :\n\n1. Appuyez sur le menu (⋮ ou ⋯) en haut\n2. Choisissez « Ouvrir dans Chrome » ou « Ouvrir dans le navigateur »\n3. Une fois dans Chrome, réappuyez sur « Installer l'application »",
-      "باش تنصّب تطبيق Tijara، حلّ هاد الصفحة اللول في Chrome :\n\n1. اضغط على القائمة (⋮ ولا ⋯) لفوق\n2. اختار « افتح في Chrome » ولا « افتح في المتصفح »\n3. كي تكون في Chrome، عاود اضغط على « نصّب التطبيق »"
+      "Pour installer l'application I commerce ALGERIE, ouvrez d'abord cette page dans Chrome :\n\n1. Appuyez sur le menu (⋮ ou ⋯) en haut\n2. Choisissez « Ouvrir dans Chrome » ou « Ouvrir dans le navigateur »\n3. Une fois dans Chrome, réappuyez sur « Installer l'application »",
+      "باش تنصّب تطبيق I commerce ALGERIE، حلّ هاد الصفحة اللول في Chrome :\n\n1. اضغط على القائمة (⋮ ولا ⋯) لفوق\n2. اختار « افتح في Chrome » ولا « افتح في المتصفح »\n3. كي تكون في Chrome، عاود اضغط على « نصّب التطبيق »"
     ));
     return;
   }
 
   // Cas 3 : Chrome/autre navigateur mais événement pas encore prêt → instructions manuelles
   alert(T(
-    "Pour installer l'application :\n\n1. Appuyez sur le menu (⋮) en haut à droite de Chrome\n2. Choisissez « Installer l'application » ou « Ajouter à l'écran d'accueil »\n3. Confirmez — l'icône Tijara apparaîtra sur votre écran",
-    "باش تنصّب التطبيق :\n\n1. اضغط على القائمة (⋮) لفوق على اليمين في Chrome\n2. اختار « نصّب التطبيق » ولا « أضف إلى الشاشة الرئيسية »\n3. أكّد — أيقونة Tijara تبان في الشاشة ديالك"
+    "Pour installer l'application :\n\n1. Appuyez sur le menu (⋮) en haut à droite de Chrome\n2. Choisissez « Installer l'application » ou « Ajouter à l'écran d'accueil »\n3. Confirmez — l'icône I commerce ALGERIE apparaîtra sur votre écran",
+    "باش تنصّب التطبيق :\n\n1. اضغط على القائمة (⋮) لفوق على اليمين في Chrome\n2. اختار « نصّب التطبيق » ولا « أضف إلى الشاشة الرئيسية »\n3. أكّد — أيقونة I commerce ALGERIE تبان في الشاشة ديالك"
   ));
 };
 </script>
