@@ -802,6 +802,7 @@ html[data-lang="ar"] [data-rtl]{direction:rtl;text-align:right}
       <div class="summary" id="summary" hidden>
         <div class="row"><span id="sumProduct"></span><span class="amt" id="sumUnit"></span></div>
         <div class="row"><span><span class="i18n-fr">Quantité</span><span class="i18n-ar">الكمية</span></span><span class="amt" id="sumQty"></span></div>
+        <div class="row" id="sumShipRow" hidden><span><span class="i18n-fr">Livraison</span><span class="i18n-ar">التوصيل</span></span><span class="amt" id="sumShip"></span></div>
         <div class="row total"><span><span class="i18n-fr">Total à payer à la livraison</span><span class="i18n-ar">المجموع تخلصو عند التوصيل</span></span><span class="amt" id="sumTotal"></span></div>
       </div>
       <div class="cod"><span aria-hidden="true">💵</span><span><span class="i18n-fr"><b>Paiement à la livraison.</b> Vous ne payez que lorsque le colis arrive entre vos mains.</span><span class="i18n-ar"><b>الخلاص عند التوصيل.</b> ما تخلّصش حتى يوصلك الكولي في يديك.</span></span></div>
@@ -1259,8 +1260,28 @@ WILAYAS.forEach(w => {
 let products = [];
 const pSel = document.getElementById('product');
 
+// Tarifs de livraison de la boutique. Renseignes au chargement ; a zero tant
+// que le vendeur n'a rien configure, auquel cas rien ne change a l'affichage.
+let fraisDefaut = 0;
+let fraisParWilaya = {};
+
+// Calque sur le calcul de place_order : la wilaya arrive sous la forme
+// « Alger 16 », le code est donc en fin de chaine. Cote client ce n'est qu'un
+// AFFICHAGE : le montant qui fait foi est celui que le serveur recalcule.
+function fraisPourWilaya(valeur){
+  const m = String(valeur || '').match(/(\d{1,2})$/);
+  const code = m ? m[1].padStart(2, '0') : null;
+  // Comparaison a null et non test de verite : un 0 explicite veut dire
+  // « livraison offerte dans cette wilaya » et doit primer sur le defaut.
+  if (code && fraisParWilaya[code] != null) return Number(fraisParWilaya[code]) || 0;
+  return Number(fraisDefaut) || 0;
+}
+function boutiqueFactureLaLivraison(){
+  return Number(fraisDefaut) > 0 || Object.values(fraisParWilaya).some(v => Number(v) > 0);
+}
+
 async function init(){
-  const { data: store, error: storeErr } = await sb.from('stores').select('id,name').eq('slug', storeSlug).maybeSingle();
+  const { data: store, error: storeErr } = await sb.from('stores').select('id,name,delivery_fee_default,delivery_fees').eq('slug', storeSlug).maybeSingle();
   if (storeErr || !store){
     document.getElementById('page').classList.add('hidden');
     document.getElementById('noStore').classList.remove('hidden');
@@ -1280,6 +1301,10 @@ async function init(){
   document.getElementById('storeName').textContent = '· ' + store.name;
   document.title = store.name + ' — Tijara';
 
+  // Tarifs de livraison de cette boutique, pour l'affichage du recapitulatif.
+  fraisDefaut = Number(store.delivery_fee_default) || 0;
+  fraisParWilaya = (store.delivery_fees && typeof store.delivery_fees === 'object') ? store.delivery_fees : {};
+
   const { data, error } = await sb.from('products').select('id,name,price,stock').eq('store_id', store.id).order('name');
   if (error || !data?.length){
     pSel.innerHTML = `<option value="" disabled selected>${L('Aucun produit disponible pour le moment','ماكاش منتجات متوفرة دروك')}</option>`;
@@ -1297,6 +1322,8 @@ const qtyEl = document.getElementById('qty');
 window.adjQty = d => { qtyEl.value = Math.min(10, Math.max(1, (parseInt(qtyEl.value)||1) + d)); updateSummary(); };
 window.clampQty = () => { qtyEl.value = Math.min(10, Math.max(1, parseInt(qtyEl.value)||1)); updateSummary(); };
 pSel.addEventListener('change', updateSummary);
+// Le total depend de la wilaya : il faut le recalculer quand elle change.
+wSel.addEventListener('change', updateSummary);
 function currentProduct(){ return products.find(p => p.id === pSel.value); }
 function updateSummary(){
   const p = currentProduct();
@@ -1306,7 +1333,19 @@ function updateSummary(){
   document.getElementById('sumProduct').textContent = p.name;
   document.getElementById('sumUnit').textContent = p.price.toLocaleString('fr-FR') + ' DA';
   document.getElementById('sumQty').textContent = '× ' + q;
-  document.getElementById('sumTotal').textContent = (p.price * q).toLocaleString('fr-FR') + ' DA';
+  // La ligne Livraison n'apparait que si la boutique facture quelque chose :
+  // une boutique qui n'a rien configure garde un recapitulatif identique.
+  const frais = boutiqueFactureLaLivraison() ? fraisPourWilaya(wSel.value) : 0;
+  const ligneFrais = document.getElementById('sumShipRow');
+  if (boutiqueFactureLaLivraison()){
+    document.getElementById('sumShip').textContent = frais > 0
+      ? frais.toLocaleString('fr-FR') + ' DA'
+      : L('Offerte', 'مجانية');
+    ligneFrais.hidden = false;
+  } else {
+    ligneFrais.hidden = true;
+  }
+  document.getElementById('sumTotal').textContent = (p.price * q + frais).toLocaleString('fr-FR') + ' DA';
   s.hidden = false;
 }
 
