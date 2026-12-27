@@ -7,9 +7,7 @@ name: Surveillance Tijara
 # service tiers, pas de secret a creer.
 #
 # Ce passage horaire maintient aussi le projet Supabase eveille. Les projets
-# en offre gratuite se mettent en pause apres environ 7 jours sans activite,
-# ce qui s'est produit entre juillet et octobre 2026 et a rendu Tijara
-# inutilisable sans que personne s'en apercoive.
+# en offre gratuite se mettent en pause apres environ 7 jours sans activite.
 #
 # A noter : ce ping MAINTIENT la base en vie, il ne REVEILLE PAS une base deja
 # en pause. Si l'alerte se declenche pour ce motif, il faut restaurer le projet
@@ -23,10 +21,16 @@ on:
   # Permet de le lancer a la main depuis l'onglet Actions.
   workflow_dispatch:
 
+# Necessaire a l'etape anti-desactivation, qui pousse un commit.
+permissions:
+  contents: write
+
 jobs:
   verifier:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - name: Controler la base et le site
         run: |
           echec=0
@@ -60,3 +64,32 @@ jobs:
             exit 1
           fi
           echo "Tout fonctionne."
+
+      # Tourne meme si le controle ci-dessus a echoue : sans elle, la
+      # surveillance finirait par s'eteindre et plus rien n'alerterait.
+      - name: Empecher GitHub de desactiver cette surveillance
+        if: always()
+        run: |
+          # GitHub desactive une tache planifiee apres 60 jours sans commit
+          # dans le depot. C'est precisement ce qui s'est produit : dernier
+          # commit le 25 octobre 2026, surveillance eteinte le 19 decembre,
+          # puis base Supabase en pause faute de ping, et application hors
+          # service sans que personne en soit averti.
+          #
+          # On remet donc le compteur a zero en ecrivant une date une fois par
+          # mois : environ 12 commits par an, et la surveillance ne s'arrete
+          # plus jamais d'elle-meme.
+          dernier=$(git log -1 --format=%ct)
+          jours=$(( ( $(date +%s) - dernier ) / 86400 ))
+          echo "Dernier commit il y a $jours jour(s)."
+          if [ "$jours" -lt 30 ]; then
+            echo "Moins de 30 jours : rien a faire."
+            exit 0
+          fi
+          date -u +'%Y-%m-%dT%H:%M:%SZ' > .keepalive
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .keepalive
+          git commit -m "Maintenir la surveillance active (compteur d'inactivite GitHub remis a zero)"
+          git push
+          echo "Compteur remis a zero."
