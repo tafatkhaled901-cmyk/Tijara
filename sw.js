@@ -1,5 +1,5 @@
 /* Service Worker I commerce ALGERIE — permet l'installation et un fonctionnement de base hors-ligne */
-const CACHE = 'tijara-v1';
+const CACHE = 'tijara-v2';
 const ASSETS = [
   './',
   './index.html',
